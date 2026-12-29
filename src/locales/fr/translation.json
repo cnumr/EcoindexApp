@@ -90,7 +90,11 @@
   },
   "Dark mode switch": "Dark mode selecteur",
   "splash": {
-    "hello": "EcoindexApp"
+    "hello": "EcoindexApp",
+    "changelog": {
+      "title": "Nouveautés",
+      "full": "Voir l'historique complet des versions"
+    }
   },
   "Do not show this window again.": "Ne plus afficher cette fenêtre.",
   "Don't worry, you can always open it from the Help menu.": "Ne vous inquiétez pas, vous pouvez toujours l'ouvrir depuis le menu Aide.",
@@ -195,6 +199,7 @@
         "performance": "Performance",
         "accessibility": "Accessibilité",
         "best-practices": "Bonnes pratiques",
+        "agentic-browsing": "Navigation agentique (IA)",
         "lighthouse-plugin-ecoindex-core": "Écoindex Core",
         "ecoindex-core": {
           "mandatory": "(obligatoire)"

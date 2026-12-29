@@ -18,3 +18,6 @@ declare module '*.md?raw' {
 // declare module '*.png';
 // declare module '*.jpg';
 // declare module '*.jpeg';
+
+/** Latest CHANGELOG.md entries, inlined at build time (see vite.renderer.config.ts). */
+declare const __APP_CHANGELOG__: string

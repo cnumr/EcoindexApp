@@ -74,6 +74,17 @@ export const SplashScreen = ({
                         ) : (
                             <MarkdownReader file={mdContentFR} />
                         )}
+                        <h2>{t('splash.changelog.title')}</h2>
+                        <MarkdownReader file={__APP_CHANGELOG__} />
+                        <p>
+                            <a
+                                href="https://github.com/cnumr/EcoindexApp/blob/main/CHANGELOG.md"
+                                target="_blank"
+                                rel="noreferrer"
+                            >
+                                {t('splash.changelog.full')}
+                            </a>
+                        </p>
                     </div>
                     <div className="mt-8 flex w-full items-center justify-between">
                         <div className="flex w-1/3 items-start space-x-2 *:justify-start">

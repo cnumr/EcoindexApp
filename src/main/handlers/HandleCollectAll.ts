@@ -106,14 +106,9 @@ function _prepareDatas(
         throw new Error('Work dir not found')
     }
     const date = new Date().toISOString().split('.')[0].replace(/:/g, '-')
-    const default_categories: (
-        | 'lighthouse-plugin-ecoindex-core'
-        | 'accessibility'
-        | 'best-practices'
-        | 'performance'
-        | 'seo'
-    )[] = [
+    const default_categories: CliFlags['audit-category'] = [
         'best-practices',
+        'agentic-browsing',
         'performance',
         'seo',
         'lighthouse-plugin-ecoindex-core',
@@ -517,13 +512,7 @@ export const handleSimpleCollect = async (
         )[]
         collectDatas.command['audit-category'] = localAdvConfig[
             'audit-category'
-        ] as (
-            | 'accessibility'
-            | 'best-practices'
-            | 'performance'
-            | 'seo'
-            | 'lighthouse-plugin-ecoindex-core'
-        )[]
+        ] as CliFlags['audit-category']
         // Les extra-headers sont sérialisés en JSON pour être passés au script
         collectDatas.command['extra-header'] = JSON.stringify(
             localAdvConfig['extra-header']

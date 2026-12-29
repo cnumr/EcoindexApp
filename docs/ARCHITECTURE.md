@@ -14,7 +14,7 @@
 ### Backend (Main Process)
 
 - **Electron 39.2.5** : Framework desktop
-- **Node.js 22+** : Runtime requis
+- **Node.js 22.19+** : Runtime requis
 - **electron-log 5.4.3** : Système de logging
 - **electron-store 11.0.2** : Persistance des données
 - **i18next 25.7.1** : Internationalisation (main process)
@@ -96,6 +96,7 @@ Composant modal pour afficher l'écran de démarrage avec contenu markdown :
 
 - Affichage conditionnel basé sur les préférences utilisateur (via `electron-store`)
 - Contenu markdown chargé depuis `src/extraResources/md/` (fichiers `.en.md` et `.fr.md`)
+- Section « Nouveautés » : les 3 dernières versions de `CHANGELOG.md`, extraites au build par `vite.renderer.config.ts` (constante `__APP_CHANGELOG__`, via `src/shared/changelog.ts`) et un lien vers l'historique complet
 - Checkbox "Ne plus afficher" pour masquer définitivement le splash screen pour la version actuelle
 - Bouton de fermeture
 - Affichage de la version de l'application

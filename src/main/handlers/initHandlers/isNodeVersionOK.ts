@@ -6,6 +6,7 @@ import { ConfigData } from '../../../class/ConfigData'
 import Store from 'electron-store'
 import { execFile } from 'child_process'
 import { getMainLog } from '../../main'
+import { isNodeVersionAtLeast } from '../../../shared/node-version'
 import { resolveNodeBinary } from '../../utils-node'
 
 const store = new Store()
@@ -40,8 +41,10 @@ export const initIsNodeNodeVersionOK = async (
                 }
                 if (stderr) mainLog.debug(`stderr: ${stderr}`)
                 const returned: string = (stdout || '').trim()
-                const major = returned.replace('v', '').split('.')[0]
-                toReturned.result = Number(major) >= utils.LOWER_NODE_VERSION
+                toReturned.result = isNodeVersionAtLeast(
+                    returned,
+                    utils.LOWER_NODE_VERSION
+                )
                 toReturned.message = returned
                 setNodeV(returned)
                 store.set(`nodeVersion`, returned)
