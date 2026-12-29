@@ -40,10 +40,6 @@ interface UseIpcListenersProps {
  * 4. changeLanguageInFront : Changement de langue depuis le menu de l'application
  * 5. sendInitializationMessages : Messages d'initialisation (progression, erreurs, etc.)
  *
- * Mécanisme de déduplication :
- * - Les messages console sont dédupliqués pour éviter les affichages multiples
- * - Un message identique reçu dans les 100ms est ignoré
- *
  * Nettoyage :
  * - Tous les écouteurs sont correctement nettoyés au démontage du composant
  * - Utilise des refs pour stocker les fonctions de cleanup
@@ -70,24 +66,9 @@ export function useIpcListeners({
     /**
      * Refs pour gérer les écouteurs IPC et éviter les fuites mémoire.
      *
-     * handleConsoleMessageRef : Stocke la fonction de callback pour les logs console
-     * isListenerAddedRef : Flag pour éviter d'ajouter plusieurs fois le même écouteur
-     * lastMessageRef : Trace du dernier message reçu pour déduplication
      * cleanup*Ref : Fonctions de nettoyage pour chaque type d'écouteur
      */
-    const handleConsoleMessageRef = useRef<
-        | ((_event: any, message: string, ...optionalParams: any[]) => void)
-        | null
-    >(null)
-    const isListenerAddedRef = useRef<boolean>(false)
-    /**
-     * Garde une trace du dernier message reçu pour éviter les doublons.
-     * Un message identique reçu dans les 100ms est ignoré.
-     */
-    const lastMessageRef = useRef<{
-        message: string
-        timestamp: number
-    } | null>(null)
+    const cleanupConsoleLogRef = useRef<(() => void) | null>(null)
     const cleanupLinuxVersionRef = useRef<(() => void) | null>(null)
     const cleanupSendDatasRef = useRef<(() => void) | null>(null)
     const cleanupChangeLanguageRef = useRef<(() => void) | null>(null)
@@ -175,82 +156,28 @@ export function useIpcListeners({
          * Écouteur pour les logs asynchrones du processus main.
          *
          * Ce handler capture tous les logs générés par le processus main
-         * (via _sendMessageToFrontConsole) et les affiche dans la console de l'application.
+         * (via _sendMessageToFrontConsole) et les affiche, horodatés, dans la
+         * console de l'application et dans la popin de chargement.
          *
-         * Fonctionnalités :
-         * - Ajout d'un timestamp à chaque message
-         * - Déduplication : ignore les messages identiques reçus dans les 100ms
-         * - Formatage : combine le message principal avec les paramètres optionnels
-         *
-         * Les messages sont ajoutés à l'état consoleMessages qui est affiché
-         * dans le composant ConsoleApp et dans la popin de chargement.
+         * `ipcRenderer.on` retourne la fonction de désabonnement, appelée au
+         * cleanup : un seul écouteur actif, même avec le double montage de
+         * React.StrictMode en dev.
          */
-        // Handler asynchronous-log
-        // Créer la fonction une seule fois et la stocker dans le ref
-        if (!handleConsoleMessageRef.current) {
-            handleConsoleMessageRef.current = (
-                _event: any,
-                message: string,
-                ...optionalParams: any[]
-            ) => {
-                const logMessage =
-                    optionalParams && optionalParams.length > 0
-                        ? `${message} ${optionalParams.join(' ')}`
-                        : message || ''
-
-                // Déduplication : ignorer les messages identiques reçus dans les 100ms
-                const now = Date.now()
-                const lastMessage = lastMessageRef.current
-                if (
-                    lastMessage &&
-                    lastMessage.message === logMessage &&
-                    now - lastMessage.timestamp < 100
-                ) {
-                    // Message dupliqué, l'ignorer
-                    frontLog.debug('Duplicate message ignored:', logMessage)
-                    return
-                }
-
-                // Mettre à jour la trace du dernier message
-                lastMessageRef.current = { message: logMessage, timestamp: now }
-
-                setConsoleMessages((prev) => {
-                    const timestamp = new Date().toLocaleTimeString()
-                    return `${prev}${prev ? '\n' : ''}[${timestamp}] ${logMessage}`
-                })
-            }
-        }
-
-        /**
-         * Gestion de l'écouteur IPC pour les logs asynchrones.
-         *
-         * IMPORTANT : On retire TOUJOURS l'écouteur existant avant d'en ajouter un nouveau.
-         * Cela évite les fuites mémoire et les écouteurs multiples qui causeraient
-         * des messages dupliqués dans la console.
-         *
-         * Le flag isListenerAddedRef empêche d'ajouter plusieurs fois le même écouteur
-         * si le useEffect se réexécute (même si cela ne devrait pas arriver avec []).
-         */
-        // Nettoyer TOUS les écouteurs existants pour ce channel avant d'en ajouter un nouveau
-        // Cela garantit qu'il n'y a qu'un seul écouteur actif
-        if (window.ipcRenderer && handleConsoleMessageRef.current) {
-            // TOUJOURS retirer l'écouteur existant avant d'en ajouter un nouveau
-            // Même si le flag indique qu'il n'a pas été ajouté, il pourrait y avoir un écouteur résiduel
-            window.ipcRenderer.off(
+        if (window.ipcRenderer) {
+            cleanupConsoleLogRef.current = window.ipcRenderer.on(
                 channels.ASYNCHRONOUS_LOG,
-                handleConsoleMessageRef.current
+                (_event, message: string, ...optionalParams: any[]) => {
+                    const logMessage =
+                        optionalParams && optionalParams.length > 0
+                            ? `${message} ${optionalParams.join(' ')}`
+                            : message || ''
+                    setConsoleMessages((prev) => {
+                        const timestamp = new Date().toLocaleTimeString()
+                        return `${prev}${prev ? '\n' : ''}[${timestamp}] ${logMessage}`
+                    })
+                }
             )
-
-            // Ajouter le nouvel écouteur uniquement s'il n'a pas déjà été ajouté
-            // Le flag empêche les ajouts multiples si le useEffect se réexécute
-            if (!isListenerAddedRef.current) {
-                window.ipcRenderer.on(
-                    channels.ASYNCHRONOUS_LOG,
-                    handleConsoleMessageRef.current
-                )
-                isListenerAddedRef.current = true
-                frontLog.debug('asynchronous-log listener added')
-            }
+            frontLog.debug('asynchronous-log listener added')
         }
 
         /**
@@ -398,16 +325,9 @@ export function useIpcListeners({
                 cleanupInitializationRef.current()
                 cleanupInitializationRef.current = null
             }
-            if (
-                window.ipcRenderer &&
-                handleConsoleMessageRef.current &&
-                isListenerAddedRef.current
-            ) {
-                window.ipcRenderer.off(
-                    channels.ASYNCHRONOUS_LOG,
-                    handleConsoleMessageRef.current
-                )
-                isListenerAddedRef.current = false
+            if (cleanupConsoleLogRef.current) {
+                cleanupConsoleLogRef.current()
+                cleanupConsoleLogRef.current = null
             }
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps

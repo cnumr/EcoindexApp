@@ -12,15 +12,17 @@ const isDev = !process.env.NODE_ENV || process.env.NODE_ENV === 'development'
 
 // --------- Expose some API to the Renderer process ---------
 contextBridge.exposeInMainWorld('ipcRenderer', {
+    // Retourne une fonction de désabonnement : la référence du listener ne
+    // survit pas au contextBridge, un `off(channel, listener)` côté renderer
+    // ne retirerait jamais rien.
     on(...args: Parameters<typeof ipcRenderer.on>) {
         const [channel, listener] = args
-        return ipcRenderer.on(channel, (event, ...args) =>
+        const wrapped: typeof listener = (event, ...args) =>
             listener(event, ...args)
-        )
-    },
-    off(...args: Parameters<typeof ipcRenderer.off>) {
-        const [channel, ...omit] = args
-        return ipcRenderer.off(channel, ...omit)
+        ipcRenderer.on(channel, wrapped)
+        return () => {
+            ipcRenderer.off(channel, wrapped)
+        }
     },
     send(...args: Parameters<typeof ipcRenderer.send>) {
         const [channel, ...omit] = args
@@ -118,8 +120,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     },
     // API de test pour l'auto-updater (uniquement en mode développement)
     ...(isDev && {
-        testUpdateDialog: () =>
-            ipcRenderer.invoke(channels.TEST_UPDATE_DIALOG),
+        testUpdateDialog: () => ipcRenderer.invoke(channels.TEST_UPDATE_DIALOG),
     }),
 })
 

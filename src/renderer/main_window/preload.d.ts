@@ -15,11 +15,7 @@ declare global {
             on(
                 channel: string,
                 listener: (event: IpcRendererEvent, ...args: any[]) => void
-            ): void
-            off(
-                channel: string,
-                listener: (event: IpcRendererEvent, ...args: any[]) => void
-            ): void
+            ): () => void
             send(channel: string, ...args: any[]): void
             invoke(channel: string, ...args: any[]): Promise<any>
         }

@@ -7,8 +7,7 @@
 API basique pour la communication IPC (exposée pour compatibilité).
 
 ```typescript
-window.ipcRenderer.on(channel: string, listener: Function)
-window.ipcRenderer.off(channel: string, listener: Function)
+window.ipcRenderer.on(channel: string, listener: Function): () => void // retourne le désabonnement
 window.ipcRenderer.send(channel: string, ...args: any[])
 window.ipcRenderer.invoke(channel: string, ...args: any[]): Promise<any>
 ```
@@ -183,21 +182,15 @@ Notification envoyée pour afficher des messages de console dans le composant `C
 **Utilisation dans le renderer** :
 
 ```typescript
-// Dans App.tsx - Utiliser useRef pour conserver la référence de la fonction
-const handleConsoleMessageRef = useRef<
-    ((_event: any, message: string, ...optionalParams: any[]) => void) | null
->(null)
+const cleanupConsoleLogRef = useRef<(() => void) | null>(null)
 
 useEffect(() => {
-    // Créer la fonction une seule fois
-    if (!handleConsoleMessageRef.current) {
-        handleConsoleMessageRef.current = (
-            _event,
-            message,
-            ...optionalParams
-        ) => {
+    // `on()` retourne la fonction de désabonnement
+    cleanupConsoleLogRef.current = window.ipcRenderer.on(
+        'asynchronous-log',
+        (_event, message: string, ...optionalParams: any[]) => {
             const logMessage =
-                optionalParams && optionalParams.length > 0
+                optionalParams.length > 0
                     ? `${message} ${optionalParams.join(' ')}`
                     : message || ''
             setConsoleMessages((prev) => {
@@ -205,28 +198,16 @@ useEffect(() => {
                 return `${prev}${prev ? '\n' : ''}[${timestamp}] ${logMessage}`
             })
         }
-    }
+    )
 
-    if (window.ipcRenderer && handleConsoleMessageRef.current) {
-        window.ipcRenderer.on(
-            'asynchronous-log',
-            handleConsoleMessageRef.current
-        )
-    }
-
-    // Cleanup: retirer l'écouteur avec la même référence
     return () => {
-        if (window.ipcRenderer && handleConsoleMessageRef.current) {
-            window.ipcRenderer.off(
-                'asynchronous-log',
-                handleConsoleMessageRef.current
-            )
-        }
+        cleanupConsoleLogRef.current?.()
+        cleanupConsoleLogRef.current = null
     }
-}, [t])
+}, [])
 ```
 
-**Note importante** : Utiliser `useRef` pour conserver la référence de la fonction de callback permet de retirer correctement l'écouteur avec `off()` et d'éviter les messages dupliqués lors des re-renders. `window.ipcRenderer` n'a pas de méthode `removeAllListeners()`.
+**Important** : `window.ipcRenderer.on()` retourne une fonction de désabonnement, seule façon fiable de retirer l'écouteur : les fonctions passées au `contextBridge` sont proxifiées, un `off(channel, listener)` ne retrouverait jamais le listener. Avec le double montage de `React.StrictMode` en dev, c'est ce qui garantit un seul écouteur actif (sinon chaque log apparaît deux fois).
 
 ### Mises à jour Linux
 
