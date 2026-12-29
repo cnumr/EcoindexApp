@@ -42,7 +42,8 @@ jobs:
                   # Vérifier si le dernier commit contient "chore: version packages" (créé par changeset)
                   # Ce commit est créé par le workflow changeset.yml après le merge de la PR de version
                   LAST_COMMIT=$(git log -1 --pretty=%B)
-                  if echo "$LAST_COMMIT" | grep -q "chore: version packages"; then
+                  # Un lancement manuel (workflow_dispatch) publie la version courante
+                  if [ "${{ github.event_name }}" = "workflow_dispatch" ] || echo "$LAST_COMMIT" | grep -q "chore: version packages"; then
                     VERSION=$(node -e "const fs = require('fs'); const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8')); console.log(pkg.version);")
                     echo "should-release=true" >> $GITHUB_OUTPUT
                     echo "version=$VERSION" >> $GITHUB_OUTPUT
@@ -61,7 +62,8 @@ jobs:
             fail-fast: false
             matrix:
                 os:
-                    - { name: 'linux', image: 'ubuntu-latest' }
+                    # ubuntu-26.04 (ubuntu-latest) : son rpmbuild casse electron-installer-redhat
+                    - { name: 'linux', image: 'ubuntu-24.04' }
                     - { name: 'windows', image: 'windows-latest' }
                     - { name: 'macos-intel', image: 'macos-15-intel' }
                     - { name: 'macos-arm', image: 'macos-15' }
