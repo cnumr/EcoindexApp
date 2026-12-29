@@ -8,7 +8,7 @@ L'application effectue une série de vérifications et d'installations au démar
 
 1. **Vérification de Node.js**
     - Détection de la présence de Node.js
-    - Vérification de la version (minimum Node.js 20)
+    - Vérification de la version (minimum Node.js 22.19, requis par les plugins Ecoindex 7.5)
     - Affichage d'un lien de téléchargement si Node.js n'est pas installé ou obsolète
 
 2. **Extraction des fichiers (Windows uniquement)**
@@ -361,10 +361,10 @@ Les mesures simples permettent d'analyser une ou plusieurs URLs individuellement
 #### Fonctionnalités
 
 - **Saisie d'URLs multiples** : L'utilisateur peut ajouter plusieurs URLs à analyser
-  - **Mode formulaire** (par défaut) : Saisie via interface avec un champ séparé pour chaque URL
-  - **Mode texte libre** : Saisie dans un textarea au format une URL par ligne, facilitant le copier-coller de listes d'URLs
-  - Bascule entre les deux modes via un bouton avec icônes
-  - Conversion bidirectionnelle automatique entre les deux formats
+    - **Mode formulaire** (par défaut) : Saisie via interface avec un champ séparé pour chaque URL
+    - **Mode texte libre** : Saisie dans un textarea au format une URL par ligne, facilitant le copier-coller de listes d'URLs
+    - Bascule entre les deux modes via un bouton avec icônes
+    - Conversion bidirectionnelle automatique entre les deux formats
 - **Configuration avancée** : Toutes les options de configuration sont disponibles (voir section 8.3)
 - **Confirmation intelligente** : Si un fichier de configuration JSON (`ecoindex.json`) est détecté dans le répertoire de travail, une boîte de dialogue de confirmation s'affiche pour suggérer une mesure complexe
 - **Génération de rapports** : Génère des rapports HTML, JSON et/ou Statement selon la configuration
@@ -384,6 +384,7 @@ Les mesures simples permettent d'analyser une ou plusieurs URLs individuellement
 #### Formats de sortie
 
 Les rapports sont générés dans le répertoire `{workDir}/{timestamp}/` avec le format suivant :
+
 - `generic.report.html` : Rapport HTML complet avec toutes les métriques
 - `generic.report.json` : Rapport JSON avec toutes les données brutes (si activé)
 - `generic.statement.json` : Statement JSON pour l'écoindex (si activé et JSON activé)
@@ -399,14 +400,14 @@ Les mesures complexes permettent d'analyser des parcours utilisateur définis da
 #### Fonctionnalités
 
 - **Configuration de courses** : L'utilisateur peut définir plusieurs courses (parcours) avec :
-  - Nom de la course
-  - Target (cible)
-  - Description
-  - Liste d'URLs à analyser
-    - **Mode formulaire** (par défaut) : Saisie via interface avec un champ séparé pour chaque URL
-    - **Mode texte libre** : Saisie dans un textarea au format une URL par ligne, facilitant le copier-coller
-    - Bascule entre les deux modes disponible pour chaque course
-  - Flag "is-best-pages" (une seule course doit être marquée comme best-page)
+    - Nom de la course
+    - Target (cible)
+    - Description
+    - Liste d'URLs à analyser
+        - **Mode formulaire** (par défaut) : Saisie via interface avec un champ séparé pour chaque URL
+        - **Mode texte libre** : Saisie dans un textarea au format une URL par ligne, facilitant le copier-coller
+        - Bascule entre les deux modes disponible pour chaque course
+    - Flag "is-best-pages" (une seule course doit être marquée comme best-page)
 - **Sauvegarde de configuration** : La configuration est sauvegardée dans `{workDir}/ecoindex.json`
 - **Rechargement automatique** : Si un fichier `ecoindex.json` existe dans le répertoire de travail, il est automatiquement chargé au changement de répertoire
 - **Exécution des courses** : Toutes les courses sont exécutées séquentiellement via Lighthouse
@@ -416,13 +417,11 @@ Les mesures complexes permettent d'analyser des parcours utilisateur définis da
 
 ```json
 {
-  "name": "Nom de la course",
-  "target": "Cible de la course",
-  "course": "Description",
-  "is-best-pages": false,
-  "urls": [
-    { "value": "https://www.example.com/" }
-  ]
+    "name": "Nom de la course",
+    "target": "Cible de la course",
+    "course": "Description",
+    "is-best-pages": false,
+    "urls": [{ "value": "https://www.example.com/" }]
 }
 ```
 
@@ -437,9 +436,9 @@ Les mesures complexes permettent d'analyser des parcours utilisateur définis da
 2. Sauvegarde de la configuration dans `ecoindex.json` (optionnel)
 3. Lancement des mesures via IPC (`handleJsonSaveAndCollect`)
 4. Si `andCollect = true` :
-   - Sauvegarde du fichier JSON
-   - Exécution du script `courses_index.mjs`
-   - Génération des rapports pour chaque course
+    - Sauvegarde du fichier JSON
+    - Exécution du script `courses_index.mjs`
+    - Génération des rapports pour chaque course
 5. Ouverture automatique du répertoire de travail à la fin
 
 ### 8.3 Configuration avancée
@@ -460,44 +459,46 @@ L'interface de configuration avancée permet de personnaliser tous les paramètr
 - **Performance** : Performance et vitesse de chargement
 - **Accessibility** : Accessibilité web
 - **Best Practices** : Bonnes pratiques web
+- **Agentic Browsing** : Navigabilité du site par des agents IA (Lighthouse 13.9+)
 - **lighthouse-plugin-ecoindex-core** : Plugin Ecoindex (obligatoire, toujours activé)
 
 #### Options avancées
 
 - **Extra headers** : Headers HTTP supplémentaires (cookies, authentification, etc.)
-  - Format : Clé-valeur (ex: `Authorization: Bearer token`)
-  - Utilisé pour les sites nécessitant une authentification
-  - **Mode de saisie** : Le composant `KeyValue` supporte deux modes de saisie :
-    - **Mode formulaire** (par défaut) : Saisie via interface avec champs séparés pour chaque paire clé-valeur
-      - Les valeurs sont masquées par défaut (type `password`) pour la sécurité
-      - Bouton œil pour afficher/masquer chaque valeur individuellement
-      - Vérification automatique : empêche l'ajout d'une clé "key" ou "KEY" si elle existe déjà
-    - **Mode texte libre** : Saisie dans un textarea au format `clé=valeur` (une paire par ligne)
-    - Bascule entre les deux modes via un bouton avec icônes
-    - Validation automatique du format en mode texte libre
-    - Conversion bidirectionnelle entre les deux formats
+    - Format : Clé-valeur (ex: `Authorization: Bearer token`)
+    - Utilisé pour les sites nécessitant une authentification
+    - **Mode de saisie** : Le composant `KeyValue` supporte deux modes de saisie :
+        - **Mode formulaire** (par défaut) : Saisie via interface avec champs séparés pour chaque paire clé-valeur
+            - Les valeurs sont masquées par défaut (type `password`) pour la sécurité
+            - Bouton œil pour afficher/masquer chaque valeur individuellement
+            - Vérification automatique : empêche l'ajout d'une clé "key" ou "KEY" si elle existe déjà
+        - **Mode texte libre** : Saisie dans un textarea au format `clé=valeur` (une paire par ligne)
+        - Bascule entre les deux modes via un bouton avec icônes
+        - Validation automatique du format en mode texte libre
+        - Conversion bidirectionnelle entre les deux formats
 
 - **User-Agent personnalisé** : Personnalisation de l'User-Agent utilisé par Lighthouse
 
 - **Script Puppeteer** : Script JavaScript personnalisé pour des interactions complexes
-  - Permet d'effectuer des actions avant la mesure (clics, scrolls, remplissage de formulaires, etc.)
-  - Format : Chemin vers un fichier `.js` ou `.mjs`
-  - Exécuté avant chaque mesure pour préparer la page
+    - Permet d'effectuer des actions avant la mesure (clics, scrolls, remplissage de formulaires, etc.)
+    - Format : Chemin vers un fichier `.js` ou `.mjs`
+    - Exécuté avant chaque mesure pour préparer la page
 
 - **Variables d'environnement** : Variables personnalisées à passer au script de mesure
-  - Format : Clé-valeur (clés en majuscules)
-  - Accessibles dans le script via `process.env.NOM_VARIABLE`
-  - **Mode de saisie** : Même fonctionnalité de bascule formulaire/texte libre que pour les extra headers
-    - Les valeurs sont masquées par défaut (type `password`) pour la sécurité
-    - Bouton œil pour afficher/masquer chaque valeur individuellement
-    - Vérification automatique : empêche l'ajout d'une clé "key" ou "KEY" si elle existe déjà
-  - Les clés sont automatiquement converties en majuscules en mode texte libre
+    - Format : Clé-valeur (clés en majuscules)
+    - Accessibles dans le script via `process.env.NOM_VARIABLE`
+    - **Mode de saisie** : Même fonctionnalité de bascule formulaire/texte libre que pour les extra headers
+        - Les valeurs sont masquées par défaut (type `password`) pour la sécurité
+        - Bouton œil pour afficher/masquer chaque valeur individuellement
+        - Vérification automatique : empêche l'ajout d'une clé "key" ou "KEY" si elle existe déjà
+    - Les clés sont automatiquement converties en majuscules en mode texte libre
 
 ### 8.4 Gestion des rapports
 
 #### Génération des rapports
 
 Les rapports sont générés dans un répertoire avec timestamp au format ISO :
+
 ```
 {workDir}/{timestamp}/
 ```
@@ -507,17 +508,20 @@ Exemple : `~/Documents/EcoindexApp/2025-01-15T10-30-45/`
 #### Types de rapports
 
 **Rapport HTML** (`generic.report.html`) :
+
 - Rapport interactif avec visualisations
 - Métriques Lighthouse (Performance, SEO, Accessibility, Best Practices)
 - Métriques Ecoindex (score, émissions CO2, consommation eau)
 - Recommandations et opportunités d'amélioration
 
 **Rapport JSON** (`generic.report.json`) :
+
 - Toutes les données brutes de Lighthouse
 - Métriques détaillées
 - Utilisable pour traitement automatisé
 
 **Statement JSON** (`generic.statement.json`) :
+
 - Statement formaté pour l'écoindex
 - Nécessite le format JSON activé
 - Utilisé pour générer des rapports consolidés
@@ -530,6 +534,7 @@ Exemple : `~/Documents/EcoindexApp/2025-01-15T10-30-45/`
 #### Console de logs
 
 Pendant l'exécution des mesures, tous les logs sont affichés en temps réel dans la console de l'application :
+
 - Progression de chaque mesure
 - Messages d'erreur éventuels
 - Informations de débogage
@@ -563,6 +568,7 @@ Rapports générés dans {workDir}/{timestamp}/
 #### Script de mesure
 
 Le script `lib/courses_index.mjs` est exécuté dans un processus séparé (`utilityProcess`) pour :
+
 - Isoler l'exécution de Lighthouse du processus principal
 - Éviter de bloquer l'interface utilisateur
 - Permettre une meilleure gestion des erreurs
@@ -570,6 +576,7 @@ Le script `lib/courses_index.mjs` est exécuté dans un processus séparé (`uti
 #### Communication IPC
 
 Le script envoie des messages IPC au processus principal :
+
 - `{ type: 'progress', data: string }` : Progression de la mesure
 - `{ type: 'error', data: string }` : Erreur rencontrée
 - `{ type: 'complete', data: string }` : Mesure terminée avec succès
@@ -580,7 +587,7 @@ Les logs stdout/stderr sont également capturés et affichés dans la console.
 
 ### Dépendances externes
 
-- **Node.js 22+** requis sur le système hôte
+- **Node.js 22.19+** requis sur le système hôte
 - **Installation automatique de Puppeteer** : Téléchargement automatique du navigateur Chromium (~300MB) lors de la première utilisation
 
 ### Plateformes

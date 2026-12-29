@@ -83,6 +83,7 @@ export default [
                 ...globals.browser,
                 ...globals.node,
                 process: 'readonly',
+                __APP_CHANGELOG__: 'readonly',
             },
             parser: tsparser,
             parserOptions: {

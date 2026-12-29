@@ -383,6 +383,26 @@ export const AdvConfiguration: FC<ILayout> = ({
                     </div>
                     <div>
                         <Switch
+                            id="agentic-browsing"
+                            name="audit-category"
+                            checked={configurationDatas?.[
+                                'audit-category'
+                            ].includes('agentic-browsing')}
+                            onCheckedChange={(e) => {
+                                handlerOnChange(
+                                    -1,
+                                    e,
+                                    'agentic-browsing',
+                                    'audit-category'
+                                )
+                            }}
+                        />
+                        <label htmlFor="agentic-browsing">
+                            {t('common.audit.audit-category.agentic-browsing')}
+                        </label>
+                    </div>
+                    <div>
+                        <Switch
                             id="lighthouse-plugin-ecoindex-core"
                             name="audit-category"
                             checked={true}

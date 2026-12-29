@@ -164,7 +164,7 @@ export const InitErrorAlerts = ({
                     <div className="flex items-center justify-between gap-4">
                         <span>
                             {t(
-                                'Your Node installation is outdated, you must upgrade it to 20 or upper, upgrade it (you must be admin of your computer)! After upgrade, restart application.'
+                                'Your Node installation is outdated, you must upgrade it to 22.19 or upper, upgrade it (you must be admin of your computer)! After upgrade, restart application.'
                             )}
                         </span>
                         <Button variant="destructive" onClick={installNode}>

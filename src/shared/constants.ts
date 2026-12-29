@@ -8,7 +8,7 @@ type IConstants = {
         JSON_FILE_NAME: string
         DEFAULT_ADV_CONFIG: IAdvancedMesureData
         DEFAULT_JSON_DATA: IJsonMesureData
-        LOWER_NODE_VERSION: number
+        LOWER_NODE_VERSION: string
         DOWNLOAD_NODE_LINK: string
     }
 }
@@ -24,6 +24,7 @@ const advConfig: IAdvancedMesureData = {
         'seo',
         'accessibility',
         'best-practices',
+        'agentic-browsing',
         'lighthouse-plugin-ecoindex-core',
     ],
     output: ['html'],
@@ -85,7 +86,7 @@ const constants: IConstants = {
         UPDATED_PLUGIN: 'update-plugin',
     },
     utils: {
-        LOWER_NODE_VERSION: 20,
+        LOWER_NODE_VERSION: '22.19.0',
         DOWNLOAD_NODE_LINK: 'https://nodejs.org/en/download/',
         JSON_FILE_NAME: 'input-file.json',
         DEFAULT_ADV_CONFIG: advConfig,
