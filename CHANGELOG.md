@@ -1,5 +1,19 @@
 # ecoindex-app
 
+## 0.13.0
+
+### Minor Changes
+
+- 5d1b8d5: Bump `lighthouse-plugin-ecoindex-core` and `lighthouse-plugin-ecoindex-courses` to 7.5.0
+    - Bump `lighthouse` from 13.4.1 to 13.9.1 and `puppeteer` from 25.5.0 to 26.3.0
+    - Add the new Lighthouse `agentic-browsing` audit category, enabled by default like the other categories
+    - Require Node.js 22.19 or later (checked on major and minor version)
+    - The splash screen now displays the latest changelog entries
+
+### Patch Changes
+
+- e504ff2: Fix console logs displayed twice in dev: `window.ipcRenderer.on()` now returns an unsubscribe function, the previous `off()` never removed the listener
+
 ## 0.12.6
 
 ### Patch Changes
