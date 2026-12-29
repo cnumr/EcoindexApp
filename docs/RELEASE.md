@@ -191,7 +191,7 @@ La commande `npm run version-packages` (définie dans `package.json`) :
 Le workflow `release.yml` se déclenche :
 
 - Automatiquement : à chaque push sur `main` (mais ne build que si le commit contient "chore: version packages")
-- Manuellement : via `workflow_dispatch` dans l'interface GitHub
+- Manuellement : via `workflow_dispatch` dans l'interface GitHub (publie toujours la version courante de `package.json`, utile pour relancer une release échouée)
 
 ### Fonctionnement
 
@@ -200,8 +200,8 @@ Le workflow `release.yml` se déclenche :
 Vérifie si un build doit être déclenché :
 
 ```bash
-# Vérifie si le dernier commit contient "chore: version packages"
-if echo "$LAST_COMMIT" | grep -q "chore: version packages"; then
+# Lancement manuel, ou dernier commit contenant "chore: version packages"
+if [ "$EVENT" = "workflow_dispatch" ] || echo "$LAST_COMMIT" | grep -q "chore: version packages"; then
   # ✅ Build déclenché
   # Extrait la version depuis package.json
 else
@@ -223,10 +223,11 @@ Se déclenche uniquement si `should-release == 'true'`.
 ```yaml
 matrix:
     os:
-        - { name: 'linux', image: 'ubuntu-latest' }
+        # ubuntu-26.04 (ubuntu-latest) : son rpmbuild casse electron-installer-redhat
+        - { name: 'linux', image: 'ubuntu-24.04' }
         - { name: 'windows', image: 'windows-latest' }
         - { name: 'macos-intel', image: 'macos-15-intel' }
-        - { name: 'macos-arm', image: 'macos-14' }
+        - { name: 'macos-arm', image: 'macos-15' }
 ```
 
 **Note importante** : Le runner `macos-15-intel` est utilisé pour macOS Intel au lieu de `macos-15` pour éviter les conflits de noms de fichiers lors de la création de la release. Les deux runners (`macos-15-intel` et `macos-14` pour ARM) génèrent des fichiers avec des noms similaires, et l'utilisation de `macos-15` pour Intel causait des conflits lors de la déduplication des fichiers.
