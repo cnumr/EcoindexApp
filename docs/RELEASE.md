@@ -191,7 +191,7 @@ La commande `npm run version-packages` (définie dans `package.json`) :
 Le workflow `release.yml` se déclenche :
 
 - Automatiquement : à chaque push sur `main` (mais ne build que si le commit contient "chore: version packages")
-- Manuellement : via `workflow_dispatch` dans l'interface GitHub (publie toujours la version courante de `package.json`, utile pour relancer une release échouée)
+- Manuellement : via `workflow_dispatch` dans l'interface GitHub (depuis `main` uniquement ; publie la version courante de `package.json`, utile pour relancer une release échouée)
 
 ### Fonctionnement
 
@@ -201,7 +201,7 @@ Vérifie si un build doit être déclenché :
 
 ```bash
 # Lancement manuel, ou dernier commit contenant "chore: version packages"
-if [ "$EVENT" = "workflow_dispatch" ] || echo "$LAST_COMMIT" | grep -q "chore: version packages"; then
+if [ "$GITHUB_REF" = "refs/heads/main" ] && { [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] || echo "$LAST_COMMIT" | grep -q "chore: version packages"; }; then
   # ✅ Build déclenché
   # Extrait la version depuis package.json
 else
